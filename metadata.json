@@ -1,0 +1,8 @@
+{
+  "name": "Visionary AI Video Studio",
+  "description": "A high-end automated video production suite using Gemini 3 and Veo 3.1 to transform ideas into cinematic content with scripts, TTS, and generative video.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
