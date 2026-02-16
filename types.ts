@@ -36,6 +36,7 @@ export interface VideoProject {
   scenes: VideoScene[];
   fullAudioUrl?: string;
   finalVideoUrl?: string;
+  userVideoUrl?: string; // For uploaded reference clips
   status: WorkflowStep;
 }
 

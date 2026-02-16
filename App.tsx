@@ -73,6 +73,40 @@ const App: React.FC = () => {
     }
   }, []);
 
+  const handleEditScene = async (sceneId: number, editPrompt: string) => {
+    if (!project) return;
+    setLoading(true);
+    setError(null);
+    const gemini = new GeminiService();
+    try {
+      const scene = project.scenes.find(s => s.id === sceneId);
+      if (!scene || !scene.imageUrl) throw new Error("Scene image not found for editing");
+
+      const editedImageUrl = await gemini.editImage(scene.imageUrl, editPrompt);
+      
+      const newScenes = project.scenes.map(s => 
+        s.id === sceneId ? { ...s, imageUrl: editedImageUrl } : s
+      );
+      
+      setProject({ ...project, scenes: newScenes });
+    } catch (err: any) {
+      console.error(err);
+      setError(err.message || "Failed to edit image");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUploadVideo = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      if (e.target?.result && project) {
+        setProject({ ...project, userVideoUrl: e.target.result as string });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const startWorkflow = async (config: GenerationConfig) => {
     setLoading(true);
     setError(null);
@@ -167,6 +201,8 @@ const App: React.FC = () => {
         onStart={startWorkflow} 
         loading={loading}
         error={error}
+        onEditScene={handleEditScene}
+        onUploadVideo={handleUploadVideo}
       />
       <SettingsModal 
         isOpen={isSettingsOpen} 

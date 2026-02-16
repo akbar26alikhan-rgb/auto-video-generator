@@ -63,6 +63,31 @@ export class GeminiService {
     throw new Error("No image data returned from Gemini");
   }
 
+  async editImage(base64Image: string, prompt: string): Promise<string> {
+    // Gemini 2.5 Flash Image (Nano Banana series) supports image editing with text prompts
+    const response = await this.ai.models.generateContent({
+      model: 'gemini-2.5-flash-image',
+      contents: {
+        parts: [
+          {
+            inlineData: {
+              data: base64Image.split(',')[1],
+              mimeType: 'image/png',
+            },
+          },
+          { text: prompt },
+        ],
+      },
+    });
+
+    for (const part of response.candidates?.[0]?.content?.parts || []) {
+      if (part.inlineData) {
+        return `data:image/png;base64,${part.inlineData.data}`;
+      }
+    }
+    throw new Error("Image editing failed - no data returned");
+  }
+
   async generateVideo(
     prompt: string, 
     imageBase64?: string, 
